@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>SIMUJI - Sistem Informasi Manajemen Ujian</title>
+  <title>SIMUJ- Sistem Informasi Manajemen Ujian</title>
 
   <!-- PWA Manifest via Data URI (Single File PWA) -->
   <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22SIM-UJIAN%20Sekolah%22%2C%22short_name%22%3A%22SIM-UJIAN%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4F7F9%22%2C%22theme_color%22%3A%22%230D9488%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%25230D9488%27%2F%253E%253Cpath%2520d%3D%27M144%20160h224v40H144zm0%2080h224v40H144zm0%2080h144v40H144z%27%2520fill%3D%27%2523ffffff%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D' />
@@ -46,6 +46,9 @@
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- SheetJS (XLSX) untuk Import & Export Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
     /* ==========================================================================
@@ -225,7 +228,8 @@
     // =========================================================================
     const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
 
-    const firebaseConfig = {
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+   const firebaseConfig = {
 		apiKey: "AIzaSyCpX5s-X1IrWyZKyd94N0TRwGOah2mnY9M",
 		authDomain: "simuji-8afa4.firebaseapp.com",
 		projectId: "simuji-8afa4",
@@ -233,6 +237,7 @@
 		messagingSenderId: "662850363330",
 		appId: "1:662850363330:web:63f00ea54cf8dcb3c1805b"
 	};
+
 
     // Import Firebase SDK v11.6.1
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1863,15 +1868,27 @@
               <h3 class="font-display font-bold text-slate-900 text-base">Data Peserta & Foto Kartu Ujian (${pesertaList.length})</h3>
               <p class="text-xs text-slate-500">Unggah foto 3x4 masing-masing murid agar otomatis tampil di Kartu Peserta Ujian.</p>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <div class="relative">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative w-full sm:w-auto">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="search-peserta-input" value="${escapeHtml(state.searchQuery)}" placeholder="Cari nama / no peserta..."
-                  class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-teal-500 outline-none w-full sm:w-56" />
+                  class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-teal-500 outline-none w-full sm:w-48" />
               </div>
-              <button type="button" id="btn-add-peserta" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center justify-center gap-2">
+              <button type="button" id="btn-auto-peserta" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition flex items-center gap-1.5" title="Generate Nomor Peserta & Penempatan Ruang Otomatis">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                <span>Otomatis</span>
+              </button>
+              <button type="button" id="btn-import-excel-peserta" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition flex items-center gap-1.5" title="Unggah Data dari Excel (.xlsx/.xls/.csv)">
+                <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                <span>Unggah Excel</span>
+              </button>
+              <button type="button" id="btn-export-excel-peserta" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center gap-1.5" title="Unduh Data Peserta ke Excel (.xlsx)">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>Unduh Excel</span>
+              </button>
+              <button type="button" id="btn-add-peserta" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center justify-center gap-1.5">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
-                <span>Tambah Peserta</span>
+                <span>Tambah</span>
               </button>
             </div>
           </div>
@@ -2890,6 +2907,297 @@
       };
     }
 
+    function openAutoPesertaModal() {
+      const ruangList = filterByActivePeriod(state.ruang_ujian);
+      openModal(
+        "Tambah Peserta Otomatis (Generate & Plotting Ruang)",
+        `
+        <form id="form-modal-auto-peserta" class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-sky-50/90 border border-sky-100 text-xs text-sky-900 leading-relaxed">
+            Masukkan daftar nama murid (satu nama per baris). Sistem akan membuatkan <strong>Nomor Peserta</strong>, <strong>Nomor Kursi</strong>, dan membagi peserta ke <strong>Ruang Ujian</strong> secara otomatis.
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Awalan No. Peserta *</label>
+              <input type="text" id="auto-prefix" required value="26-01-001-" placeholder="26-01-001-"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Urut Awal *</label>
+              <input type="number" id="auto-start-num" required min="1" value="${filterByActivePeriod(state.peserta_ujian).length + 1}"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+              <input type="text" id="auto-kelas" required placeholder="Contoh: XII IPA 1"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mode Penempatan Ruang</label>
+              <select id="auto-ruang-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="AUTO_CAPACITY">Otomatis Isi Kapasitas Ruang</option>
+                ${ruangList.map((r) => `
+                  <option value="${r.id}">Khusus Ruang ${escapeHtml(r.kode_ruang)} (${escapeHtml(r.nama_ruang)})</option>
+                `).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Daftar Nama Murid (1 Nama per Baris) *</label>
+            <textarea id="auto-nama-list" rows="6" required placeholder="Ahmad Dani&#10;Bunga Citra Lestari&#10;Candra Wijaya"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="document.getElementById('modal-close-btn').click()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-semibold">Batal</button>
+            <button type="submit" id="btn-submit-auto-peserta" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Generate Peserta</span>
+            </button>
+          </div>
+        </form>
+        `,
+        "max-w-lg"
+      );
+
+      document.getElementById("form-modal-auto-peserta").onsubmit = async (e) => {
+        e.preventDefault();
+        const btnSubmit = document.getElementById("btn-submit-auto-peserta");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memproses...";
+
+        const prefix = document.getElementById("auto-prefix").value;
+        let currentNum = Math.max(1, Number(document.getElementById("auto-start-num").value) || 1);
+        const kelas = document.getElementById("auto-kelas").value.trim();
+        const ruangMode = document.getElementById("auto-ruang-mode").value;
+        const rawNames = document.getElementById("auto-nama-list").value
+          .split(/\r?\n/)
+          .map((n) => n.trim())
+          .filter((n) => n.length > 0);
+
+        if (rawNames.length === 0) {
+          showToast("Masukkan minimal satu nama murid.", "warning");
+          btnSubmit.disabled = false;
+          return;
+        }
+
+        const existingPeserta = filterByActivePeriod(state.peserta_ujian);
+        const ruangUsage = {};
+        ruangList.forEach((r) => {
+          ruangUsage[r.id] = existingPeserta.filter((p) => p.ruang_id === r.id).length;
+        });
+
+        for (const nama of rawNames) {
+          let assignedRuangId = "";
+          let assignedKursi = "";
+
+          if (ruangMode !== "AUTO_CAPACITY") {
+            assignedRuangId = ruangMode;
+            ruangUsage[assignedRuangId] = (ruangUsage[assignedRuangId] || 0) + 1;
+            assignedKursi = String(ruangUsage[assignedRuangId]).padStart(2, "0");
+          } else if (ruangList.length > 0) {
+            const availableRuang = ruangList.find((r) => (ruangUsage[r.id] || 0) < (Number(r.kapasitas) || 32)) || ruangList[ruangList.length - 1];
+            assignedRuangId = availableRuang.id;
+            ruangUsage[assignedRuangId] = (ruangUsage[assignedRuangId] || 0) + 1;
+            assignedKursi = String(ruangUsage[assignedRuangId]).padStart(2, "0");
+          }
+
+          const noPeserta = `${prefix}${String(currentNum).padStart(3, "0")}`;
+          currentNum++;
+
+          await saveDocument("peserta_ujian", {
+            no_peserta: noPeserta,
+            nama_siswa: nama,
+            kelas,
+            ruang_id: assignedRuangId,
+            no_kursi: assignedKursi,
+            foto_siswa: "",
+            jenis_penilaian: state.filter.jenis_penilaian,
+            semester: state.filter.semester,
+            tahun_pelajaran: state.filter.tahun_pelajaran
+          });
+        }
+
+        closeModal();
+        showToast(`${rawNames.length} peserta berhasil ditambahkan otomatis.`, "success");
+      };
+    }
+
+    function downloadTemplateExcelPeserta() {
+      if (!window.XLSX) {
+        showToast("Library Excel sedang dimuat, silakan coba sesaat lagi.", "warning");
+        return;
+      }
+      const ruangPertama = filterByActivePeriod(state.ruang_ujian)[0];
+      const sampleKodeRuang = ruangPertama ? ruangPertama.kode_ruang : "R-01";
+      const rows = [
+        {
+          "No Peserta": "26-01-001-001",
+          "Nama Siswa": "Contoh Nama Siswa 1",
+          "Kelas": "XII IPA 1",
+          "Kode Ruang": sampleKodeRuang,
+          "No Kursi": "01"
+        },
+        {
+          "No Peserta": "26-01-001-002",
+          "Nama Siswa": "Contoh Nama Siswa 2",
+          "Kelas": "XII IPA 1",
+          "Kode Ruang": sampleKodeRuang,
+          "No Kursi": "02"
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [{ wch: 18 }, { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template Peserta");
+      XLSX.writeFile(wb, "Template_Import_Peserta_Ujian.xlsx");
+      showToast("Template Excel berhasil diunduh.", "success");
+    }
+
+    function exportPesertaToExcel() {
+      if (!window.XLSX) {
+        showToast("Library Excel sedang dimuat, silakan coba sesaat lagi.", "warning");
+        return;
+      }
+      const pesertaList = filterByActivePeriod(state.peserta_ujian);
+      if (pesertaList.length === 0) {
+        showToast("Belum ada data peserta pada periode ini untuk diunduh.", "warning");
+        return;
+      }
+      const rows = pesertaList.map((p, idx) => {
+        const ruang = getRuangById(p.ruang_id);
+        return {
+          "No": idx + 1,
+          "No Peserta": p.no_peserta || "",
+          "Nama Siswa": p.nama_siswa || "",
+          "Kelas": p.kelas || "",
+          "Kode Ruang": ruang ? ruang.kode_ruang : "",
+          "Nama Ruang": ruang ? ruang.nama_ruang : "",
+          "No Kursi": p.no_kursi || "",
+          "Jenis Penilaian": p.jenis_penilaian || "",
+          "Semester": p.semester || "",
+          "Tahun Pelajaran": p.tahun_pelajaran || ""
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 6 }, { wch: 18 }, { wch: 28 }, { wch: 14 },
+        { wch: 14 }, { wch: 22 }, { wch: 10 }, { wch: 28 }, { wch: 12 }, { wch: 16 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Peserta");
+      const safeFileName = `Data_Peserta_${state.filter.semester}_${state.filter.tahun_pelajaran.replace(/\//g, "-")}.xlsx`;
+      XLSX.writeFile(wb, safeFileName);
+      showToast(`${pesertaList.length} data peserta berhasil diunduh ke Excel.`, "success");
+    }
+
+    function openImportExcelPesertaModal() {
+      openModal(
+        "Unggah Data Peserta dari Excel",
+        `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-900 space-y-2">
+            <div class="font-bold flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Format Kolom Excel (.xlsx / .xls / .csv):</span>
+            </div>
+            <p>Gunakan header kolom: <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">No Peserta</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">Nama Siswa</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">Kelas</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">Kode Ruang</code>, <code class="bg-white px-1.5 py-0.5 rounded border border-emerald-200 font-mono">No Kursi</code>.</p>
+            <button type="button" id="btn-download-template-xlsx" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Unduh Contoh Template Excel</span>
+            </button>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50/70">
+            <i data-lucide="upload-cloud" class="w-9 h-9 text-teal-600 mx-auto mb-2"></i>
+            <p class="text-xs font-semibold text-slate-700 mb-3">Pilih file Excel dari komputer atau HP Anda</p>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Pilih File Excel</span>
+              <input type="file" id="input-file-excel-peserta" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+            <div id="excel-import-status" class="text-xs text-slate-500 mt-3"></div>
+          </div>
+        </div>
+        `,
+        "max-w-lg"
+      );
+
+      document.getElementById("btn-download-template-xlsx")?.addEventListener("click", downloadTemplateExcelPeserta);
+
+      document.getElementById("input-file-excel-peserta")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!window.XLSX) {
+          showToast("Library Excel belum siap.", "error");
+          return;
+        }
+
+        const statusEl = document.getElementById("excel-import-status");
+        statusEl.textContent = "Membaca dan mengimpor data Excel...";
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          if (!rows || rows.length === 0) {
+            statusEl.textContent = "File Excel kosong atau tidak memiliki baris data.";
+            return;
+          }
+
+          const ruangList = filterByActivePeriod(state.ruang_ujian);
+          let importedCount = 0;
+
+          for (const row of rows) {
+            // Normalisasi nama kolom (case-insensitive)
+            const norm = {};
+            Object.keys(row).forEach((k) => {
+              norm[k.trim().toLowerCase()] = String(row[k]).trim();
+            });
+
+            const namaSiswa = norm["nama siswa"] || norm["nama"] || norm["nama lengkap"] || "";
+            if (!namaSiswa) continue;
+
+            const noPeserta = norm["no peserta"] || norm["nomor peserta"] || norm["no_peserta"] || `AUTO-${Date.now().toString().slice(-4)}-${importedCount + 1}`;
+            const kelas = norm["kelas"] || "-";
+            const kodeRuang = norm["kode ruang"] || norm["ruang"] || norm["kode_ruang"] || "";
+            const noKursi = norm["no kursi"] || norm["kursi"] || norm["no_kursi"] || "";
+
+            const matchedRuang = ruangList.find(
+              (r) => r.kode_ruang.toLowerCase() === kodeRuang.toLowerCase() || r.nama_ruang.toLowerCase() === kodeRuang.toLowerCase()
+            );
+
+            await saveDocument("peserta_ujian", {
+              no_peserta: noPeserta,
+              nama_siswa: namaSiswa,
+              kelas,
+              ruang_id: matchedRuang ? matchedRuang.id : "",
+              no_kursi: noKursi,
+              foto_siswa: "",
+              jenis_penilaian: state.filter.jenis_penilaian,
+              semester: state.filter.semester,
+              tahun_pelajaran: state.filter.tahun_pelajaran
+            });
+            importedCount++;
+          }
+
+          closeModal();
+          showToast(`${importedCount} peserta berhasil diimpor dari Excel.`, "success");
+        } catch (err) {
+          console.error("Import Excel error:", err);
+          statusEl.textContent = "Gagal membaca file Excel. Pastikan format file valid.";
+          showToast("Gagal mengimpor file Excel.", "error");
+        }
+      });
+    }
+
     function openJadwalModal(existing = null) {
       const ruangList = filterByActivePeriod(state.ruang_ujian);
       const petugasList = state.users_panitia.filter((u) => u.is_active !== false);
@@ -3551,6 +3859,9 @@
           inputEl.setSelectionRange(pos, pos);
         }
       });
+      document.getElementById("btn-auto-peserta")?.addEventListener("click", openAutoPesertaModal);
+      document.getElementById("btn-import-excel-peserta")?.addEventListener("click", openImportExcelPesertaModal);
+      document.getElementById("btn-export-excel-peserta")?.addEventListener("click", exportPesertaToExcel);
       document.getElementById("btn-add-peserta")?.addEventListener("click", () => openPesertaModal(null));
       document.querySelectorAll("[data-edit-peserta]").forEach((btn) => {
         btn.onclick = () => {
