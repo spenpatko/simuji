@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>SIMUJ- Sistem Informasi Manajemen Ujian</title>
+  <title>SIMUJI- Sistem Informasi Manajemen Ujian</title>
 
   <!-- PWA Manifest via Data URI (Single File PWA) -->
   <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22SIM-UJIAN%20Sekolah%22%2C%22short_name%22%3A%22SIM-UJIAN%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4F7F9%22%2C%22theme_color%22%3A%22%230D9488%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%25230D9488%27%2F%253E%253Cpath%2520d%3D%27M144%20160h224v40H144zm0%2080h224v40H144zm0%2080h144v40H144z%27%2520fill%3D%27%2523ffffff%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D' />
@@ -1076,7 +1076,7 @@
               <button type="button" data-login-tab="admin"
                 class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${state.loginTab === 'admin' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
                 <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                <span>Admin Utama</span>
+                <span>Admin</span>
               </button>
               <button type="button" data-login-tab="panitia"
                 class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 ${state.loginTab === 'panitia' ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
@@ -1452,7 +1452,7 @@
                   <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
                   <span>${escapeHtml(state.filter.jenis_penilaian)} • Sem. ${escapeHtml(state.filter.semester)} (${escapeHtml(state.filter.tahun_pelajaran)})</span>
                 </div>
-                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Dashboard Komando Panitia Ujian</h2>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Dashboard Panitia Ujian</h2>
                 <p class="text-teal-50 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
                   Pantau kesiapan ruang, distribusi peserta, jadwal pengawas, dan laporan berita acara secara real-time.
                 </p>
